@@ -477,12 +477,12 @@ def chrome(c, spec, prog, tag):
     c.set_source_rgb(*C['orange']); c.rectangle(0, H-14, W*prog, 14); c.fill()
 
 
-def caption(c, s):
+def caption(c, s, top=False):
     if not s: return
     size = 50
-    lines = wrap(c, s, size, 1560)
+    lines = wrap(c, s, size, 1000 if top else 1560)
     h = 34+66*len(lines); w = max(tw(c, l, size, BOLD) for l in lines)+90
-    y = H-40-h
+    y = 22 if top else H-40-h
     rrect(c, W/2-w/2, y, w, h, 24); c.set_source_rgba(.2, .12, .08, .86); c.fill()
     for i, l in enumerate(lines): text(c, l, W/2, y+17+33+i*66, size, 'white', BOLD)
 
@@ -667,7 +667,7 @@ class TL:
             for j, nm in enumerate(pat):
                 if nm in ('拍手', '拍腿', '踏腳', '摸肩'): self.sfx.append((t1+j*B, 'clap' if nm == '拍手' else 'pat'))
             self.add(d, lambda c, t, t1=t1, l=l: draw(c, t, (t-t1)/B, f'{l+1}', (l+1)/sets, 'orange'), s.get('tag', ''))
-        self.sfx.append((self.t, 'chime'))
+        self.sfx.append((self.t, 'chime')); self.rh = getattr(self, 'rh', [])+[(t0, self.t)]
 
     def k_quiz(self, s):
         """type: text(諺語/猜謎 clues+answer) odd(grid) count(grid) pattern(row) memory(items) choice(options)"""
@@ -824,7 +824,7 @@ def draw(c, tl, t, cap=True):
     isr = any(x[0] <= t < x[1] for x in getattr(tl, 'rh', []))
     if cap:
         for x, y, s in tl.cap:
-            if x <= t < y: caption(c, s); break
+            if x <= t < y: caption(c, s, isr); break
     if t-a < .25 and a > 0:
         c.set_source_rgba(1, .97, .92, 1-(t-a)/.25) if tl.seg and f is not None and getattr(f, '__name__', '') not in ('fs', 'fr') else c.set_source_rgba(0, 0, 0, 0); c.paint()
 
