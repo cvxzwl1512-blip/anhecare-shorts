@@ -1,0 +1,7 @@
+voice/
+emo/
+out/
+w*/
+__pycache__/
+*.png
+batch.json
