@@ -470,7 +470,7 @@ def room(c, theme):
 def chrome(c, spec, prog, tag):
     logo(c, 74, 70, 56)
     text(c, '安合惜福長照活動室', 146, 70, 38, 'brown', BOLD, 'l')
-    if tag:
+    if tag.strip():
         w = tw(c, tag, 36, BOLD)+60
         box(c, W-40-w, 36, w, 68, 34, 'teal'); text(c, tag, W-40-w/2, 70, 36, 'white', BOLD)
     c.set_source_rgba(1, 1, 1, .75); c.rectangle(0, H-14, W, 14); c.fill()
@@ -577,7 +577,7 @@ class TL:
         def f(c, t):
             u = t-t0
             thumb_art(c, sp, u, full=False)
-        self.add(d, f, s.get('tag', ''))
+        self.add(d, f, ' ')
 
     def k_info(self, s):
         e = self.says(self.t+.4, s['say']); d = e-self.t+.5; t0 = self.t; items = s.get('items', [])
@@ -790,23 +790,46 @@ def split_caption(s):
 
 
 def thumb_art(c, spec, u=1.0, full=True):
-    T = spec.THUMB
-    circ(c, 1440, 500, 400, 'yellow'); circ(c, 1440, 500, 350, hexc('#FFD57F'))
-    for x, y, r, col in ((1040, 210, 40, 'orange'), (1840, 300, 46, 'coral'), (1860, 760, 34, 'teal'), (1010, 780, 30, 'coral')): star(c, x, y, r*(1+.15*math.sin(u*3+x)), col, u*.3)
-    v, p = pose_at(T.get('move', 'raise_both'), (T.get('beat', 2) if full else u/(60/spec.BPM)))
-    (person_front if v == 'f' else person_side)(c, 1310 if T.get('who2') else 1440, 690, 1.45, T.get('who', 'coach'), p, False, u, False if full else blinkf(u))
-    if T.get('who2'):
-        (person_front if v == 'f' else person_side)(c, 1680, 720, 1.18, T['who2'], p, True, u, False)
-    for i, e in enumerate(T.get('pics', [])): emoji(c, e, *[(1130, 300), (1780, 480), (1130, 640)][i], 170)
-    L = T['lines']; sz = T.get('size', 170)
+    """封面＝片頭：一眼看懂「這是什麼、裡面有什麼」
+    THUMB = dict(lines=[主標 1–2 行], badge=一句話說內容, chips=[(圖示, 6 字內) x3–4],
+                 cards=[('move', 動作名, 標籤) | ('pic', 圖示, 標籤)] 3–4 張  或  sample=dict(lines=[題目, 含＿], note='猜得到嗎？'), who=人物)"""
+    T = spec.THUMB; L = T['lines']; beat = u/(60/spec.BPM)
+    c.set_source_rgb(*C['yellow']); c.move_to(1010, 0); c.line_to(W, 0); c.line_to(W, H); c.line_to(830, H); c.close_path(); c.fill()
+    c.set_source_rgb(*hexc('#FFD882')); c.move_to(1050, 0); c.line_to(W, 0); c.line_to(W, H); c.line_to(870, H); c.close_path(); c.fill()
+    # 左：主標
+    sz = min(T.get('size', 205 if len(L) > 1 else 250), 850/max(len(l) for l in L)); y = 165+sz*.55 if len(L) > 1 else 370
     for i, l in enumerate(L):
-        y = 300+i*sz*1.22
-        text(c, l, 88, y+9, sz, 'brown', outline='brown', ow=34, anchor='l', maxw=960)
-        text(c, l, 80, y, sz, 'orange' if i % 2 == 0 else 'teal', outline='white', ow=30, anchor='l', maxw=960)
-    y = 300+len(L)*sz*1.22+10
-    if T.get('badge'):
-        w = tw(c, T['badge'], 74)+90; box(c, 80, y-66, w, 132, 66, 'coral'); text(c, T['badge'], 80+w/2, y, 74, 'white')
-    if T.get('badge2'): text(c, T['badge2'], 84, y+125, 60, 'brown', BOLD, 'l', outline='white', ow=14, maxw=950)
+        text(c, l, 68, y+10, sz, 'brown', outline='brown', ow=40, anchor='l'); text(c, l, 58, y, sz, 'orange' if i % 2 == 0 else 'teal', outline='white', ow=36, anchor='l'); y += sz*1.16
+    y = 690
+    bz = min(80, 760/max(1, len(T['badge']))); w = tw(c, T['badge'], bz)+80
+    box(c, 52, y-66, w, 132, 66, 'coral', 'white', 8); text(c, T['badge'], 52+w/2, y, bz, 'white')
+    ch = T['chips']; y0 = 790
+    for i, (ic, t) in enumerate(ch if full else []):
+        x = 52+(i % 2)*400; yy = y0+(i//2)*124
+        box(c, x, yy, 384, 110, 30, 'white', 'orange', 6); emoji(c, ic, x+58, yy+55, 72); text(c, t, x+104, yy+55, 54, 'brown', BLACK, 'l', maxw=264)
+    # 右：內容
+    if T.get('sample'):
+        S = T['sample']; box(c, 1010, 70, 850, 560, 46, 'white', 'orange', 12)
+        ls = S['lines']; q = min(190, 760/max(len(l) for l in ls))
+        for i, l in enumerate(ls):
+            yy = 350+(i-(len(ls)-1)/2)*q*1.22; x = 1435-len(l)*q/2
+            for chh in l:
+                if chh == '＿': box(c, x+5, yy-q*.5, q-10, q, 22, 'yellow', 'coral', 10); text(c, '？', x+q/2, yy, q*.85, 'coral')
+                else: text(c, chh, x+q/2, yy, q, 'brown')
+                x += q
+        person_front(c, 1620, 955, .78, T.get('who', 'grandpa'), dict(FRONT, lhx=-60, lhy=-10, rhx=30, rhy=-214, tilt=8), False, u, False)
+        nt = S.get('note', '猜得到嗎？'); box(c, 940, 745, 460, 160, 60, 'teal', 'white', 8); text(c, nt, 1170, 825, 80, 'white', maxw=380)
+    else:
+        cd = T['cards']; n = len(cd); cw, chh = 450, 480
+        for i, (k, v, lb) in enumerate(cd[:4]):
+            x = 990+(i % 2)*(cw+16)-(i//2)*34; yy = 36+(i//2)*(chh+20)
+            box(c, x, yy, cw, chh, 36, 'white', 'orange', 8)
+            if k == 'move':
+                vw, nb, ks, mr = MOVES[v]; p = pose_at(v, T.get('beat', nb/2) if full else beat+i)[1]
+                rrect(c, x+6, yy+6, cw-12, chh-12, 32); c.save(); c.clip()
+                (person_front if vw == 'f' else person_side)(c, x+cw/2-(0 if vw == 'f' else 48), yy+278, .63, ['coach', 'grandma', 'grandpa', 'coach'][i], p, i in (1, 2), u, False); c.restore()
+            else: emoji(c, v, x+cw/2, yy+200, 280)
+            rrect(c, x+4, yy+chh-100, cw-8, 96, 32); c.set_source_rgb(*C['teal']); c.fill(); text(c, lb, x+cw/2, yy+chh-52, 66, 'white', maxw=cw-50)
 
 
 # ---------- 繪製 ----------
@@ -954,7 +977,7 @@ def main():
             draw(c, tl, a+(b-a)*.55); s.flush(); oc.save(); oc.translate(640*(i % cols), 360*(i//cols)); oc.scale(1/3, 1/3); oc.set_source_surface(s, 0, 0); oc.get_source().set_filter(cairo.FILTER_GOOD); oc.paint(); oc.restore()
         o.write_to_png(sys.argv[3]); print(f'{tl.total/60:.1f} 分，{len(seg)} 段')
     elif cmd == 'thumb':
-        s, c = surf(); room(c, getattr(spec, 'THEME', 'morning')); thumb_art(c, spec); logo(c, 110, 110, 84); text(c, '安合惜福長照活動室', 215, 110, 48, 'brown', BOLD, 'l', outline='white', ow=10)
+        s, c = surf(); room(c, getattr(spec, 'THEME', 'morning')); thumb_art(c, spec); logo(c, 92, 92, 72); text(c, '安合惜福長照活動室', 184, 92, 46, 'brown', BOLD, 'l', outline='white', ow=10)
         o = cairo.ImageSurface(cairo.FORMAT_RGB24, 1280, 720); oc = cairo.Context(o); oc.scale(2/3, 2/3); oc.set_source_surface(s, 0, 0); oc.get_source().set_filter(cairo.FILTER_BEST); oc.paint(); o.write_to_png(sys.argv[3])
     elif cmd == 'part': render_part(spec, int(sys.argv[3]), int(sys.argv[4]), sys.argv[5])
     elif cmd == 'render':

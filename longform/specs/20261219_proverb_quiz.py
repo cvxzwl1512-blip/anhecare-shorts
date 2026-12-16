@@ -3,7 +3,8 @@ SEED = 219
 MOOD = 'retro'
 THEME = 'pink'
 TAG = '動動腦'
-THUMB = dict(lines=['諺語', '接接樂'], badge='少一個字，你會嗎？', badge2='20 題・全家一起猜', move='raise_both', beat=2, who='grandpa', pics=['💡', '❓'], size=190)
+THUMB = dict(lines=['諺語', '接接樂'], badge='少一個字，你會嗎？', chips=[('❓', '20 題'), ('⏱️', '8 分鐘'), ('💡', '有提示'), ('👨‍👩‍👧', '全家一起玩')],
+             sample=dict(lines=['一寸光陰', '一寸＿'], note='猜得到嗎？'), who='grandpa')
 
 
 def q(clue, blank, say, reveal, hint, pic=None, ans=None, think=12):

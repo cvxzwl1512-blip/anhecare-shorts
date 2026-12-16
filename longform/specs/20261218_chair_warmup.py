@@ -3,7 +3,8 @@ SEED = 18
 MOOD = 'bright'
 THEME = 'morning'
 TAG = '椅子健康操'
-THUMB = dict(lines=['椅子', '健康操'], badge='坐著跟著做', badge2='12 分鐘・輪椅也可以', move='raise_both', beat=2, who2='grandma', size=190)
+THUMB = dict(lines=['椅子', '健康操'], badge='長輩坐著跟著做', chips=[('⏱️', '12 分鐘'), ('🔢', '13 個動作'), ('🪑', '全程坐著'), ('🦽', '輪椅可以')],
+             cards=[('move', 'raise_both', '肩膀手臂'), ('move', 'grip', '手指'), ('move', 'leg_ext', '腿部'), ('move', 'march', '踏步')])
 
 SCENES = [
     dict(kind='title', chapter='開場', say=['大家好，歡迎來到安合惜福長照活動室！今天我們坐在椅子上，從肩膀動到腳尖，把身體慢慢暖起來。']),

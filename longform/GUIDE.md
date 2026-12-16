@@ -15,7 +15,7 @@
 
 ## spec 欄位
 模組層：`BPM`（動作類 76–88、題目類 72–80、節奏類 84–96）、`SEED`（每支不同，音樂才不同）、`MOOD` bright/calm/retro、`THEME` morning/mint/pink/night、`TAG` 右上標籤、
-`THUMB=dict(lines=[兩行各 2–4 字], badge=, badge2=, move=, beat=, who=, who2=, pics=[最多3個圖示], size=190)`、`SCENES=[...]`。
+`THUMB`（封面兼片頭，見下）、`SCENES=[...]`。
 每個場景可加 `chapter='章節名'`（第一個場景一定要有）。
 - `title`：say
 - `info`：title, items=[(圖示, 14 字內)]（3–5 項）, say, move, who, wheel
@@ -25,6 +25,12 @@
 - `rhythm`：pattern=8 個（拍手 拍腿 摸肩 舉高 握拳 踏腳 揮手 休息）, loops=8–16, cheer={第幾輪: 一句}, title, sub, say
 - `quiz`：type 有 text（clues 用全形＿當空格, blank, pic, hint；沒有空格就是猜謎, 用 answer）／odd／count（grid, target）／pattern（row, answer_pic, options, correct）／memory（items, missing, answer, say, say2, show）／choice（pics, question, options, correct）。共同欄位 title, say, reveal, think（10–13 秒）
 - `outro`：say
+
+## 封面（最重要：縮到手機大小也要一眼看懂「這是什麼、裡面有什麼」）
+`THUMB=dict(lines=[主標兩行，每行 2–4 字], badge='一句話說內容，9 字內', chips=[(圖示,'片長'),(圖示,'數量'),(圖示,'特色'),(圖示,'適合誰')], …)`，右半邊二選一：
+- 動作／節奏類用 `cards`：4 張 `('move', 動作名, '2–4 字標籤')` 或 `('pic', 圖示, '標籤')`，放影片裡真的有的內容。
+- 題目類用 `sample=dict(lines=['題目第一行','第二行含＿'], note='猜得到嗎？')`，放影片裡最好懂的一題（不要露出答案），再給 `who`；或用 4 張 `pic` 卡。
+chips 每個 5 字內，片長要和成片一致（輸出後核對再出圖）。每支的主標、卡片、題目都要不同。出圖後要看原尺寸，也要縮到 240x135 看一次：主標和右側內容都要讀得懂。
 
 ## 內容標準
 - 片長：動作／節奏類 10–13 分，題目類 8–12 分；絕對不超過 14 分 30 秒，檔案小於 90 MB。
