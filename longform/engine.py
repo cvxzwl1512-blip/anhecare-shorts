@@ -745,7 +745,7 @@ class TL:
         for k in range(int(think)): self.sfx.append((t3+k, 'tock'))
         self.add(think, lambda c, t: frame(c, t, 'q', 0, 1-(t-t3)/think, str(math.ceil(think-(t-t3)+1e-6)), 'orange'), s.get('tag', ''))
         t4 = self.t; self.sfx.append((t4, 'chime')); e = self.says(t4+.7, s['reveal'])
-        self.add(e-t4+.9, lambda c, t: frame(c, t, 'ans', t4, 1, '讚', 'coral'), s.get('tag', ''))
+        self.add(e-t4+.9, lambda c, t: frame(c, t, 'ans', t4, 1, s.get('mark', '讚'), 'coral'), s.get('tag', ''))
 
     def k_outro(self, s):
         e = self.says(self.t+.3, s['say']); d = max(e-self.t+.4, s.get('min', 12)); t0 = self.t; self.chimed = True
@@ -810,9 +810,15 @@ def thumb_art(c, spec, u=1.0, full=True):
     # 右：內容
     if T.get('sample'):
         S = T['sample']; box(c, 1010, 70, 850, 560, 46, 'white', 'orange', 12)
-        ls = S['lines']; q = min(190, 760/max(len(l) for l in ls))
+        ls = S['lines']; q = min(190, 760/max(len(l) for l in ls)); pc = S.get('pics', []); base = 350
+        if pc:   # 圖＋價錢牌（算錢類封面）：sample=dict(pics=[(圖示, '50 元'), ...2 個], lines=['共＿元'])
+            q = min(q, 165); base = 518; gap = 400
+            for i, (ic, pr) in enumerate(pc):
+                x = 1435+(i-(len(pc)-1)/2)*gap
+                emoji(c, ic, x, 210, 230); box(c, x-150, 318, 300, 104, 30, 'coral'); text(c, pr, x, 370, 88, 'white', maxw=270)
+                if i: text(c, '＋', x-gap/2, 225, 150, 'teal')
         for i, l in enumerate(ls):
-            yy = 350+(i-(len(ls)-1)/2)*q*1.22; x = 1435-len(l)*q/2
+            yy = base+(i-(len(ls)-1)/2)*q*1.22; x = 1435-len(l)*q/2
             for chh in l:
                 if chh == '＿': box(c, x+5, yy-q*.5, q-10, q, 22, 'yellow', 'coral', 10); text(c, '？', x+q/2, yy, q*.85, 'coral')
                 else: text(c, chh, x+q/2, yy, q, 'brown')
