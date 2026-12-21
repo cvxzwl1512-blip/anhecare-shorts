@@ -292,12 +292,84 @@ def person_front(c, x, y, s, who, p, wheel=False, t=0, blink=False):
         line(c, [(sx*34, -4), (kx, ky)], 60, P['pants'])
         line(c, [(kx, ky), (fx, fy-22)], 44, P['pants2'])
         circ(c, kx, ky, 30, P['pants']); shoe_front(c, fx, fy)
+    if p.get('prop'): prop_back(c, p, t)
     c.save(); c.translate(0, -6); c.rotate(math.radians(lean)); c.translate(0, 6)
     for A in arms:
         if not A['up']: arm(c, A, P, p['grip'])
         else: hand(c, *A['h'], A['an'], p['grip'])
+    if p.get('prop'): prop_front(c, p, t)
     c.restore()
     c.restore()
+
+
+# ---------- 道具（動作名對應 PROPS；桌子、鍋子畫在手的後面，碗、湯圓畫在手的前面） ----------
+PINK, RICE = hexc('#F28C9B'), hexc('#FFFDF6')
+
+
+def ball(c, x, y, r, col):
+    circ(c, x, y, r+3, hexc('#C98A78') if col is PINK else hexc('#C9B79C')); circ(c, x, y, r, col); circ(c, x-r*.3, y-r*.35, r*.25, 'white')
+
+
+def steam(c, x, y, t, n=3):
+    for i in range(n):
+        k = (t*.45+i/n) % 1; c.new_sub_path(); c.arc(x+(i-(n-1)/2)*26+7*math.sin(6*k+i), y-60*k, 9+7*k, 0, 2*math.pi)
+        c.set_source_rgba(1, 1, 1, .75*(1-k)); c.fill()
+
+
+def table(c):
+    for sx in (-1, 1): line(c, [(sx*138, -20), (sx*142, 186)], 16, 'wood2')
+    box(c, -172, -42, 344, 28, 12, 'wood')
+
+
+def pot(c, t, spoon=None):
+    circ(c, 0, -112, 82, hexc('#7C8794'), 1, .24); circ(c, 0, -111, 72, hexc('#F3D9A8'), 1, .2)
+    for i, (dx, dy) in enumerate(((-44, -112), (-14, -106), (18, -115), (46, -108))): circ(c, dx+4*math.sin(t*2+i), dy, 11, PINK if i % 2 else RICE)
+    if spoon: line(c, [spoon, (spoon[0]*.7, -108)], 9, 'wood2')
+    c.move_to(-82, -110); c.curve_to(-60, -88, 60, -88, 82, -110); c.line_to(74, -50); c.curve_to(70, -40, -70, -40, -74, -50); c.close_path()
+    c.set_source_rgb(*hexc('#9AA5B1')); c.fill()
+    for sx in (-1, 1): line(c, [(sx*82, -92), (sx*100, -92)], 13, 'dark')
+
+
+def bowl(c, x, y, t, s=1.0):
+    c.save(); c.translate(x, y); c.scale(s, s); steam(c, 0, -26, t)
+    circ(c, 0, -10, 50, 'white', 1, .3); circ(c, 0, -10, 43, hexc('#F3D9A8'), 1, .26)
+    for i, dx in enumerate((-24, 0, 24)): ball(c, dx, -15, 11, PINK if i % 2 else RICE)
+    c.move_to(-50, -8); c.curve_to(-46, 48, 46, 48, 50, -8); c.curve_to(30, 6, -30, 6, -50, -8); c.close_path(); c.set_source_rgb(*C['coral']); c.fill()
+    line(c, [(-30, 16), (30, 16)], 5, 'cream'); c.restore()
+
+
+def prop_back(c, p, t):
+    k = p['prop']; act = 'l' if p['rep'] % 2 else 'r'; ax, ay = p[act+'hx'], p[act+'hy']; sx = -1 if act == 'l' else 1
+    if k in ('dough', 'strip', 'ball', 'toss', 'stir', 'scoop'): table(c)
+    if k == 'dough':
+        q = max(0, min(1, (p['lhy']+132)/42)); circ(c, 0, -62-8*(1-q), 72+26*q, hexc('#D8C6A8'), 1, (40-16*q)/(72+26*q)+.03); circ(c, 0, -64-8*(1-q), 69+26*q, RICE, 1, (38-16*q)/(72+26*q))
+    elif k == 'strip':
+        w = p['rhx']; h = 46-20*min(1, max(0, (w-26)/90)); line(c, [(-w-14, -58), (w+14, -58)], h+5, hexc('#C98A78')); line(c, [(-w-14, -58), (w+14, -58)], h, PINK)
+    elif k == 'ball':
+        circ(c, 0, -50, 112, 'coral', 1, .13); circ(c, 0, -53, 104, 'white', 1, .11)
+        for i in range(min(8, p['rep']+1)): ball(c, -84+i*24, -62, 11, PINK if i % 2 else RICE)
+    elif k == 'toss':
+        pot(c, t); steam(c, 0, -130, t)
+        for sd in (-1, 1): circ(c, sd*140, -50, 30, 'white', 1, .3); ball(c, sd*140, -60, 11, PINK); ball(c, sd*156, -56, 10, RICE)
+    elif k == 'stir':
+        steam(c, 0, -130, t); pot(c, t, ((p['lhx']+p['rhx'])/2, p['rhy']))
+    elif k == 'scoop':
+        steam(c, 0, -130, t); up_ = p['rhy' if act == 'r' else 'lhy'] < -178; hx, hy = ax-sx*34, ay+52
+        if up_: pot(c, t)
+        line(c, [(ax, ay), (hx, hy)], 9, 'wood2')
+        ball(c, hx-9, hy-6, 11, PINK); ball(c, hx+10, hy-6, 11, RICE); circ(c, hx, hy+4, 26, 'wood2', 1, .5)
+        if not up_: pot(c, t)
+
+
+def prop_front(c, p, t):
+    k = p['prop']; act = 'l' if p['rep'] % 2 else 'r'; sx = -1 if act == 'l' else 1; ph = p['ph']
+    if k == 'ball': ball(c, (p['lhx']+p['rhx'])/2, (p['lhy']+p['rhy'])/2, 23, PINK if p['rep'] % 2 else RICE)
+    elif k == 'toss':
+        col = PINK if p['rep'] % 2 else RICE; ax, ay = p[act+'hx'], p[act+'hy']
+        if .12 < ph < .62: ball(c, ax-sx*6, ay-12 if ph < .5 else ay+10, 13, col)
+        elif .62 <= ph < .74:
+            q = (ph-.62)/.12; x0, y0 = ax-sx*6, ay+10; ball(c, x0+(30*sx-x0)*q, y0+(-116-y0)*q*q, 13, col)
+    elif k == 'bowl': bowl(c, (p['lhx']+p['rhx'])/2, (p['lhy']+p['rhy'])/2-6, t)
 
 
 def arm_geo(p, sx, shx, shy):
@@ -387,6 +459,19 @@ MOVES = {
     'knee_tap': ('f', 4, [(0, dict(chest)), (2, dict(chest, rky=-40, rfy=106, lhx=34, lhy=-58, rhx=110, rhy=-120)), (4, dict(chest))], 1),
     'legs_open': ('f', 4, [(0, {}), (2, dict(lkx=-104, lfx=-124, rkx=104, rfx=124, lhx=-104, lhy=0, rhx=104, rhy=0)), (4, {})], 0),
     'jack': ('f', 4, [(0, dict(lhx=-70, lhy=-40, rhx=70, rhy=-40)), (2, dict(lhx=-160, lhy=-330, rhx=160, rhy=-330, lkx=-100, lfx=-120, rkx=100, rfx=120)), (4, dict(lhx=-70, lhy=-40, rhx=70, rhy=-40))], 0),
+    # 冬至搓湯圓操（2026-12-22）
+    'rub_hands': ('f', 2, [(0, dict(lhx=-12, lhy=-168, rhx=12, rhy=-128)), (1, dict(lhx=-12, lhy=-128, rhx=12, rhy=-168)), (2, dict(lhx=-12, lhy=-168, rhx=12, rhy=-128))], 0),
+    'sleeves': ('f', 4, [(0, dict(lhx=-100, lhy=-84, rhx=-78, rhy=-88, lb=1)), (2, dict(lhx=-100, lhy=-84, rhx=-78, rhy=-150)), (4, dict(lhx=-100, lhy=-84, rhx=-78, rhy=-88))], 1),
+    'knead': ('f', 4, [(0, dict(lhx=-32, lhy=-132, rhx=32, rhy=-132)), (1.6, dict(lhx=-34, lhy=-90, rhx=34, rhy=-90)), (2.4, dict(lhx=-34, lhy=-90, rhx=34, rhy=-90)), (4, dict(lhx=-32, lhy=-132, rhx=32, rhy=-132))], 0),
+    'stretch_dough': ('f', 4, [(0, dict(lhx=-26, lhy=-82, rhx=26, rhy=-82)), (2, dict(lhx=-122, lhy=-80, rhx=122, rhy=-80)), (4, dict(lhx=-26, lhy=-82, rhx=26, rhy=-82))], 0),
+    'roll_ball': ('f', 4, [(i*.5, dict(lhx=-8+20*math.cos(i*math.pi/2), lhy=-162+9*math.sin(i*math.pi/2), rhx=8-20*math.cos(i*math.pi/2), rhy=-126-9*math.sin(i*math.pi/2))) for i in range(9)], 0),
+    'toss': ('f', 4, [(0, dict(lhx=-120, lhy=-54, rhx=138, rhy=-72)), (1.3, dict(lhx=-120, lhy=-54, rhx=140, rhy=-240, grip=.4)), (2.2, dict(lhx=-120, lhy=-54, rhx=44, rhy=-196, grip=.3)), (2.8, dict(lhx=-120, lhy=-54, rhx=44, rhy=-196)), (4, dict(lhx=-120, lhy=-54, rhx=138, rhy=-72))], 1),
+    'stir': ('f', 4, [(i*.5, dict(lhx=-13-36*math.cos(i*math.pi/4), lhy=-140+12*math.sin(i*math.pi/4), rhx=13-36*math.cos(i*math.pi/4), rhy=-154+12*math.sin(i*math.pi/4), grip=1)) for i in range(9)], 0),
+    'scoop': ('f', 4, [(0, dict(lhx=-120, lhy=-54, rhx=22, rhy=-152, grip=1)), (2, dict(lhx=-120, lhy=-54, rhx=136, rhy=-262, grip=1)), (2.6, dict(lhx=-120, lhy=-54, rhx=136, rhy=-262, grip=1)), (4, dict(lhx=-120, lhy=-54, rhx=22, rhy=-152, grip=1))], 1),
+    'march_carry': ('f', 2, [(0, dict(lhx=-46, lhy=-134, rhx=46, rhy=-134)), (1, dict(lhx=-46, lhy=-140, rhx=46, rhy=-140, rky=-34, rfy=112)), (2, dict(lhx=-46, lhy=-134, rhx=46, rhy=-134))], 1),
+    'heel_tap': ('s', 4, [(0, {}), (1.4, dict(shin=30, ank=24)), (2.4, dict(shin=30, ank=24)), (4, {})], 1),
+    'serve': ('f', 8, [(0, dict(lhx=-46, lhy=-134, rhx=46, rhy=-134)), (3, dict(lhx=52, lhy=-160, rhx=144, rhy=-160, turn=.9, lean=4)), (5, dict(lhx=52, lhy=-160, rhx=144, rhy=-160, turn=.9, lean=4)), (8, dict(lhx=-46, lhy=-134, rhx=46, rhy=-134))], 1),
+    'blow': ('f', 8, [(0, dict(lhx=-46, lhy=-120, rhx=46, rhy=-120)), (3.5, dict(lhx=-46, lhy=-168, rhx=46, rhy=-168, breathe=1)), (4.5, dict(lhx=-46, lhy=-168, rhx=46, rhy=-168, breathe=.9, smile=0)), (7.6, dict(lhx=-46, lhy=-120, rhx=46, rhy=-120, smile=0)), (8, dict(lhx=-46, lhy=-120, rhx=46, rhy=-120))], 0),
     'grip': ('f', 2, [(0, dict(lhx=-86, lhy=-170, rhx=86, rhy=-170, lb=1, rb=-1, grip=0)), (1, dict(lhx=-86, lhy=-170, rhx=86, rhy=-170, grip=1)), (2, dict(lhx=-86, lhy=-170, rhx=86, rhy=-170, grip=0))], 0),
     'pat_arms': ('f', 2, [(0, dict(lhx=-64, lhy=-60, rhx=-70, rhy=-120)), (1, dict(lhx=-64, lhy=-60, rhx=-40, rhy=-130)), (2, dict(lhx=-64, lhy=-60, rhx=-70, rhy=-120))], 1),
     'push': ('s', 4, [(0, dict(hx=62, hy=-150)), (2, dict(hx=196, hy=-178)), (4, dict(hx=62, hy=-150))], 0),
@@ -396,6 +481,7 @@ MOVES = {
     'leg_ext': ('s', 4, [(0, {}), (1.6, dict(shin=70, ank=16)), (2.6, dict(shin=70, ank=16)), (4, {})], 1),
     'knee_up_side': ('s', 4, [(0, {}), (2, dict(knee=24)), (4, {})], 1),
 }
+PROPS = dict(knead='dough', stretch_dough='strip', roll_ball='ball', toss='toss', stir='stir', scoop='scoop', march_carry='bowl', serve='bowl', blow='bowl')
 # 節奏活動用的單拍姿勢
 BEATS = {
     '拍手': ('👏', dict(lhx=-13, lhy=-150, rhx=13, rhy=-150), dict(lhx=-74, lhy=-150, rhx=74, rhy=-150)),
@@ -438,6 +524,7 @@ def pose_at(move, beat, easy=0.0):
         pass
     if mir and rep % 2:
         p = mirror(p)
+    if move in PROPS: p = dict(p, prop=PROPS[move], ph=b/n, rep=rep)
     return view, p
 
 
@@ -627,9 +714,9 @@ class TL:
                 ring(c, 1700, 300, 88, (r+1)/reps, str(r+1), 'orange', 110*pop)
                 lab(c, 1700, 440, f'第 {g+1} 組' if s.get('sets', 2) > 1 else '跟著做', 'coral')
                 tip = easy_tip if (u % 16) > 8 else s.get('safe', '不舒服就休息')
-                box(c, 1520, 500, 360, 150, 26, 'white', 'teal', 4, .94)
-                tl = wrap(c, tip, 36, 320)
-                for i, l in enumerate(tl[:3]): text(c, l, 1700, 575+(i-(len(tl)-1)/2)*46, 36, 'teal', BOLD, maxw=330)
+                box(c, 1546, 500, 344, 150, 26, 'white', 'teal', 4, .94)
+                tl = wrap(c, tip, 36, 310)
+                for i, l in enumerate(tl[:3]): text(c, l, 1718, 575+(i-(len(tl)-1)/2)*46, 36, 'teal', BOLD, maxw=316)
             self.add(d, fs, s.get('tag', ''))
             if g < s.get('sets', 2)-1:
                 t2 = self.t; rb = 4*B
@@ -827,13 +914,14 @@ def thumb_art(c, spec, u=1.0, full=True):
         nt = S.get('note', '猜得到嗎？'); box(c, 940, 745, 460, 160, 60, 'teal', 'white', 8); text(c, nt, 1170, 825, 80, 'white', maxw=380)
     else:
         cd = T['cards']; n = len(cd); cw, chh = 450, 480
-        for i, (k, v, lb) in enumerate(cd[:4]):
+        for i, (k, v, lb, *z) in enumerate(cd[:4]):   # 第 4 個值可放大人物（例如 .85，上半身動作用）
+            z = z[0] if z else .63
             x = 990+(i % 2)*(cw+16)-(i//2)*34; yy = 36+(i//2)*(chh+20)
             box(c, x, yy, cw, chh, 36, 'white', 'orange', 8)
             if k == 'move':
                 vw, nb, ks, mr = MOVES[v]; p = pose_at(v, T.get('beat', nb/2) if full else beat+i)[1]
                 rrect(c, x+6, yy+6, cw-12, chh-12, 32); c.save(); c.clip()
-                (person_front if vw == 'f' else person_side)(c, x+cw/2-(0 if vw == 'f' else 48), yy+278, .63, ['coach', 'grandma', 'grandpa', 'coach'][i], p, i in (1, 2), u, False); c.restore()
+                (person_front if vw == 'f' else person_side)(c, x+cw/2-(0 if vw == 'f' else 48), yy+(278 if z == .63 else 38+385*z), z, ['coach', 'grandma', 'grandpa', 'coach'][i], p, i in (1, 2), u, False); c.restore()
             else: emoji(c, v, x+cw/2, yy+200, 280)
             rrect(c, x+4, yy+chh-100, cw-8, 96, 32); c.set_source_rgb(*C['teal']); c.fill(); text(c, lb, x+cw/2, yy+chh-52, 66, 'white', maxw=cw-50)
 

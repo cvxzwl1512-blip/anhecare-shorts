@@ -21,6 +21,7 @@
 - `info`：title, items=[(圖示, 14 字內)]（3–5 項）, say, move, who, wheel
 - `move`：move, title(7字內), sub(14字內), say=[說明], reps, sets(1或2), cheer=[每組一句], easy_tip, safe, who2, easy(輕鬆版縮小比例 0–0.6)
   move 可用：breathe raise_both shrug shoulder_roll head_turn head_tilt open_chest side_reach side_open big_clap clap march knee_tap legs_open jack grip pat_arms push row toe_up heel_up leg_ext knee_up_side
+  冬至系列（帶道具）：rub_hands sleeves knead stretch_dough roll_ball toss stir scoop march_carry heel_tap serve blow；道具在 PROPS 對應，桌子、鍋子、碗會自動畫上
   要新動作就在 MOVES 加關鍵姿勢（先用 still 看過）。
 - `rhythm`：pattern=8 個（拍手 拍腿 摸肩 舉高 握拳 踏腳 揮手 休息）, loops=8–16, cheer={第幾輪: 一句}, title, sub, say
 - `quiz`：type 有 text（clues 用全形＿當空格, blank, pic, hint；沒有空格就是猜謎, 用 answer）／odd／count（grid, target）／pattern（row, answer_pic, options, correct）／memory（items, missing, answer, say, say2, show）／choice（pics, question, options, correct）。共同欄位 title, say, reveal, think（10–13 秒）
