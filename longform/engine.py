@@ -897,7 +897,11 @@ def thumb_art(c, spec, u=1.0, full=True):
     # 右：內容
     if T.get('sample'):
         S = T['sample']; box(c, 1010, 70, 850, 560, 46, 'white', 'orange', 12)
-        ls = S['lines']; q = min(190, 760/max(len(l) for l in ls)); pc = S.get('pics', []); base = 350
+        ls = S.get('lines', []); q = min(190, 760/max([len(l) for l in ls] or [1])); pc = S.get('pics', []); base = 350
+        if S.get('grid'):   # 找不同類封面：sample=dict(grid=['🍊🍊🍊🍊', '🍊🍋🍊🍊', ...], note='找得到嗎？')
+            g = S['grid']; rows = len(g); cols = max(len(r) for r in g); gz = min(440/rows, 780/cols)
+            for i, r in enumerate(g):
+                for j, chh in enumerate(r): emoji(c, chh, 1435+(j-(len(r)-1)/2)*gz, 300+(i-(rows-1)/2)*gz, gz*.86)
         if pc:   # 圖＋價錢牌（算錢類封面）：sample=dict(pics=[(圖示, '50 元'), ...2 個], lines=['共＿元'])
             q = min(q, 165); base = 518; gap = 400
             for i, (ic, pr) in enumerate(pc):
